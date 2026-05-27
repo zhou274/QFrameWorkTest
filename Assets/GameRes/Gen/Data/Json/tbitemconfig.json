@@ -1,0 +1,35 @@
+[
+  {
+    "Id": 1001,
+    "Name": "铁剑",
+    "Quality": 0,
+    "Type": 0,
+    "Icon": "icon_sword_01",
+    "Description": "一把普通的铁剑",
+    "MaxStack": 1,
+    "CanSell": true,
+    "SellPrice": 50
+  },
+  {
+    "Id": 1002,
+    "Name": "龙鳞甲",
+    "Quality": 3,
+    "Type": 1,
+    "Icon": "icon_armor_01",
+    "Description": "龙鳞锻造的铠甲",
+    "MaxStack": 1,
+    "CanSell": true,
+    "SellPrice": 5000
+  },
+  {
+    "Id": 2001,
+    "Name": "生命药水",
+    "Quality": 0,
+    "Type": 2,
+    "Icon": "icon_potion_hp",
+    "Description": "回复100点生命值",
+    "MaxStack": 99,
+    "CanSell": true,
+    "SellPrice": 10
+  }
+]

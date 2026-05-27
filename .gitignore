@@ -16,6 +16,7 @@
 .vs/
 .vsconfig
 .vscode/
+.codely-cli/
 
 # C# project files (auto-generated)
 *.csproj
