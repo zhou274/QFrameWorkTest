@@ -1,18 +1,21 @@
-using QFramework.Model;
 using QFramework.UI;
 using UnityEngine;
 
 namespace QFramework.Main
 {
-    public class GameRoot : MonoBehaviour
+    public class GameRoot : MonoSingleton<GameRoot>
     {
+        [HideInInspector ]public ControllerManager controllerManager;
+        
         private void Awake()
         {
-            ResKit.Init();
-            DontDestroyOnLoad(gameObject);
-            GameArchitecture.Interface.GetModel<IGameConfigModel>();
-            gameObject.AddComponent<LoginController>();
+            controllerManager=FindObjectOfType<ControllerManager>();
+        }
+
+        private void Start()
+        {
             UIKit.OpenPanel<LoginPanel>();
         }
+        
     }
 }

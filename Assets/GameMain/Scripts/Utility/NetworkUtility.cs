@@ -1,14 +1,14 @@
 using System;
-using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using Codely.Newtonsoft.Json;
 using QFramework.Main;
 using UnityEngine;
+using UnityEngine.Networking;
 
 namespace QFramework.Utility
 {
-    public interface INetworkUtility: IUtility
+    public interface INetworkUtility : IUtility
     {
         Task<NetworkResponse<T>> PostAsync<T>(string url, object body, string token = null);
         Task<NetworkResponse<T>> GetAsync<T>(string url, string token = null);
@@ -20,20 +20,26 @@ namespace QFramework.Utility
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-                if (!string.IsNullOrEmpty(token))
-                    http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
-
                 var json = JsonConvert.SerializeObject(body);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-                var response = await http.PostAsync(url, content);
-                var responseJson = await response.Content.ReadAsStringAsync();
+                var rawData = Encoding.UTF8.GetBytes(json);
 
-                if (response.IsSuccessStatusCode)
-                    return NetworkResponse<T>.Ok(JsonConvert.DeserializeObject<T>(responseJson), (int)response.StatusCode);
+                using var request = new UnityWebRequest(url, "POST");
+                request.uploadHandler = new UploadHandlerRaw(rawData);
+                request.downloadHandler = new DownloadHandlerBuffer();
+                request.SetRequestHeader("Content-Type", "application/json");
+                if (!string.IsNullOrEmpty(token))
+                    request.SetRequestHeader("Authorization", $"Bearer {token}");
 
-                var err = JsonConvert.DeserializeObject<ErrorResult>(responseJson);
-                return NetworkResponse<T>.Fail(err?.error ?? responseJson, (int)response.StatusCode);
+                await request.SendWebRequest();
+
+                if (request.result == UnityWebRequest.Result.Success)
+                    return NetworkResponse<T>.Ok(
+                        JsonConvert.DeserializeObject<T>(request.downloadHandler.text),
+                        (int)request.responseCode);
+
+                var err = JsonConvert.DeserializeObject<ErrorResult>(request.downloadHandler.text);
+                return NetworkResponse<T>.Fail(
+                    err?.error ?? request.error, (int)request.responseCode);
             }
             catch (Exception ex)
             {
@@ -46,18 +52,20 @@ namespace QFramework.Utility
         {
             try
             {
-                using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+                using var request = UnityWebRequest.Get(url);
                 if (!string.IsNullOrEmpty(token))
-                    http.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
+                    request.SetRequestHeader("Authorization", $"Bearer {token}");
 
-                var response = await http.GetAsync(url);
-                var json = await response.Content.ReadAsStringAsync();
+                await request.SendWebRequest();
 
-                if (response.IsSuccessStatusCode)
-                    return NetworkResponse<T>.Ok(JsonConvert.DeserializeObject<T>(json), (int)response.StatusCode);
+                if (request.result == UnityWebRequest.Result.Success)
+                    return NetworkResponse<T>.Ok(
+                        JsonConvert.DeserializeObject<T>(request.downloadHandler.text),
+                        (int)request.responseCode);
 
-                var err = JsonConvert.DeserializeObject<ErrorResult>(json);
-                return NetworkResponse<T>.Fail(err?.error ?? json, (int)response.StatusCode);
+                var err = JsonConvert.DeserializeObject<ErrorResult>(request.downloadHandler.text);
+                return NetworkResponse<T>.Fail(
+                    err?.error ?? request.error, (int)request.responseCode);
             }
             catch (Exception ex)
             {

@@ -23,7 +23,8 @@ namespace QFramework.UI
 
         protected override void OnOpen(IUIData uiData = null)
         {
-            _controller = FindObjectOfType<LoginController>();
+            GameRoot.Instance.controllerManager.RegisterController<LoginController>();
+            _controller = GameRoot.Instance.controllerManager.GetController<LoginController>().GetComponent<LoginController>();
             _controller.OnLoginSuccessUI += OnSuccessBack;
             _controller.OnLoginFailUI += OnFailBack;
             loginBtn.onClick.AddListener(OnClickLogin);
@@ -35,6 +36,7 @@ namespace QFramework.UI
 
         protected override void OnClose()
         {
+            GameRoot.Instance.controllerManager.UnRegisterController<LoginController>();
             _controller.OnLoginSuccessUI -= OnSuccessBack;
             _controller.OnLoginFailUI -= OnFailBack;
             loginBtn.onClick.RemoveListener(OnClickLogin);

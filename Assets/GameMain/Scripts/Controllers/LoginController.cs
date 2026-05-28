@@ -5,6 +5,7 @@ using QFramework.Model;
 using QFramework.UI;
 using UnityEngine;
 using QFramework.System;
+using QFramework.Main;
 
 namespace QFramework.Main
 {

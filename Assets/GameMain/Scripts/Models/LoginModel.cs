@@ -1,8 +1,8 @@
 using QFramework;
+using QFramework.Main;
 
-namespace QFramework.Main
+namespace QFramework.Model
 {
-
     public interface ILoginModel : IModel
     {
         LoginResult CurrentPlayer { get; set; }
